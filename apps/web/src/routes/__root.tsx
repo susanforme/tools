@@ -1069,6 +1069,12 @@ const videoNavItems: NavItem[] = [
     keywords: '视频 gif webp 动图 animation',
   },
   {
+    to: '/ncm',
+    icon: <AudioLines className="h-4 w-4 text-rose-500" />,
+    labelKey: 'ncm.title',
+    keywords: '网易云音乐 NetEase Cloud Music NCM MP3 FLAC 批量转换',
+  },
+  {
     to: '/audio-editor',
     icon: <AudioLines className="h-4 w-4 text-violet-500" />,
     labelKey: 'nav.audioEditor',

@@ -118,6 +118,7 @@ import { Route as OcrRouteImport } from './routes/ocr'
 import { Route as OauthRouteImport } from './routes/oauth'
 import { Route as NumberBaseRouteImport } from './routes/number-base'
 import { Route as NetlogViewerRouteImport } from './routes/netlog-viewer'
+import { Route as NcmRouteImport } from './routes/ncm'
 import { Route as MqttPacketRouteImport } from './routes/mqtt-packet'
 import { Route as MortgageRouteImport } from './routes/mortgage'
 import { Route as MockDataRouteImport } from './routes/mock-data'
@@ -798,6 +799,11 @@ const NumberBaseRoute = NumberBaseRouteImport.update({
 const NetlogViewerRoute = NetlogViewerRouteImport.update({
   id: '/netlog-viewer',
   path: '/netlog-viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NcmRoute = NcmRouteImport.update({
+  id: '/ncm',
+  path: '/ncm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MqttPacketRoute = MqttPacketRouteImport.update({
@@ -1618,6 +1624,7 @@ export interface FileRoutesByFullPath {
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
   '/mqtt-packet': typeof MqttPacketRoute
+  '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
@@ -1865,6 +1872,7 @@ export interface FileRoutesByTo {
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
   '/mqtt-packet': typeof MqttPacketRoute
+  '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
@@ -2113,6 +2121,7 @@ export interface FileRoutesById {
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
   '/mqtt-packet': typeof MqttPacketRoute
+  '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
@@ -2362,6 +2371,7 @@ export interface FileRouteTypes {
     | '/mock-data'
     | '/mortgage'
     | '/mqtt-packet'
+    | '/ncm'
     | '/netlog-viewer'
     | '/number-base'
     | '/oauth'
@@ -2609,6 +2619,7 @@ export interface FileRouteTypes {
     | '/mock-data'
     | '/mortgage'
     | '/mqtt-packet'
+    | '/ncm'
     | '/netlog-viewer'
     | '/number-base'
     | '/oauth'
@@ -2856,6 +2867,7 @@ export interface FileRouteTypes {
     | '/mock-data'
     | '/mortgage'
     | '/mqtt-packet'
+    | '/ncm'
     | '/netlog-viewer'
     | '/number-base'
     | '/oauth'
@@ -3104,6 +3116,7 @@ export interface RootRouteChildren {
   MockDataRoute: typeof MockDataRoute
   MortgageRoute: typeof MortgageRoute
   MqttPacketRoute: typeof MqttPacketRoute
+  NcmRoute: typeof NcmRoute
   NetlogViewerRoute: typeof NetlogViewerRoute
   NumberBaseRoute: typeof NumberBaseRoute
   OauthRoute: typeof OauthRoute
@@ -3978,6 +3991,13 @@ declare module '@tanstack/react-router' {
       path: '/netlog-viewer'
       fullPath: '/netlog-viewer'
       preLoaderRoute: typeof NetlogViewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ncm': {
+      id: '/ncm'
+      path: '/ncm'
+      fullPath: '/ncm'
+      preLoaderRoute: typeof NcmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mqtt-packet': {
@@ -5072,6 +5092,7 @@ const rootRouteChildren: RootRouteChildren = {
   MockDataRoute: MockDataRoute,
   MortgageRoute: MortgageRoute,
   MqttPacketRoute: MqttPacketRoute,
+  NcmRoute: NcmRoute,
   NetlogViewerRoute: NetlogViewerRoute,
   NumberBaseRoute: NumberBaseRoute,
   OauthRoute: OauthRoute,
