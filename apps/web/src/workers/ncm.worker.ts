@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { convertNcm } from '../lib/ncm';
+import { createNcmZip, type Track } from '../lib/ncm-zip';
 
-export type Track = { name: string; file: File };
 export type NcmRequest =
   | {
       type: 'convert';
@@ -10,7 +10,7 @@ export type NcmRequest =
       base: string;
       directory: FileSystemDirectoryHandle;
     }
-  | { type: 'zip'; tracks: Track[]; directory: FileSystemDirectoryHandle };
+  | { type: 'zip'; tracks: Track[] };
 export type NcmResponse =
   | { type: 'progress'; index: number; percent: number }
   | ({ type: 'track'; index: number } & Track)
@@ -63,55 +63,24 @@ function reason(error: unknown): string {
 }
 
 async function run(request: NcmRequest): Promise<void> {
+  if (request.type === 'zip') {
+    send({ type: 'zip', file: await createNcmZip(request.tracks) });
+    return;
+  }
   const { directory } = request;
   if (
     typeof FileSystemFileHandle === 'undefined' ||
     !('createSyncAccessHandle' in FileSystemFileHandle.prototype)
   )
     throw new Error('unsupported');
-  if (request.type === 'convert') {
-    const { index, base, file: input } = request;
-    let extension = '';
-    const file = await store(directory, String(index), async (write) => {
-      extension = await convertNcm(input, write, (percent) =>
-        send({ type: 'progress', index, percent }),
-      );
-    });
-    send({ type: 'track', index, name: base + '.' + extension, file });
-    return;
-  }
-  const { tracks } = request;
-  // fflate 只写 ZIP32。计入目录、数据描述符及 UTF-8 文件名开销。
-  const encoder = new TextEncoder();
-  let archiveSize = 22;
-  for (const { name, file } of tracks)
-    archiveSize += file.size + 92 + 2 * encoder.encode(name).length;
-  if (tracks.length >= 65535 || archiveSize >= 0xffffffff)
-    throw new Error('zipLimit');
-  const { Zip, ZipPassThrough } = await import('fflate');
-  const file = await store(directory, 'batch.zip', async (write) => {
-    const zip = new Zip((error, chunk) => {
-      if (error) throw error;
-      write(chunk);
-    });
-    for (const { name, file: track } of tracks) {
-      const entry = new ZipPassThrough(name);
-      zip.add(entry);
-      const reader = track.stream().getReader();
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          entry.push(value);
-        }
-        entry.push(new Uint8Array(), true);
-      } finally {
-        reader.releaseLock();
-      }
-    }
-    zip.end();
+  const { index, base, file: input } = request;
+  let extension = '';
+  const file = await store(directory, String(index), async (write) => {
+    extension = await convertNcm(input, write, (percent) =>
+      send({ type: 'progress', index, percent }),
+    );
   });
-  send({ type: 'zip', file });
+  send({ type: 'track', index, name: base + '.' + extension, file });
 }
 
 self.onmessage = ({ data }: MessageEvent<NcmRequest>) => {

@@ -335,6 +335,8 @@ const config = defineConfig(async ({ command }) => ({
     ],
   },
   optimizeDeps: {
+    // 避免首次在 Worker 读取音乐标签时触发页面重载，丢失本地播放列表。
+    include: ['music-metadata'],
     exclude: ['@sqlite.org/sqlite-wasm'],
   },
   build: {

@@ -93,6 +93,16 @@ export interface BinaryCacheEntry {
   createdAt: number;
 }
 
+export interface RecentSong {
+  id: string;
+  name: string;
+  path: string;
+  size: number;
+  lastModified: number;
+  playedAt: number;
+  cached: boolean;
+}
+
 // ─── 数据库 ────────────────────────────────────────────────────────────────
 
 class AppDB extends Dexie {
@@ -102,6 +112,8 @@ class AppDB extends Dexie {
   fontCache!: Table<CachedFont>;
   screenRecordings!: Table<ScreenRecording>;
   binaryCache!: Table<BinaryCacheEntry>;
+  mp3Recent!: Table<RecentSong, string>;
+  mp3Files!: Table<{ id: string; file: File }, string>;
 
   constructor() {
     super('tools-app');
@@ -153,6 +165,11 @@ class AppDB extends Dexie {
       fontCache: 'id',
       screenRecordings: 'id, createdAt',
       binaryCache: 'key, createdAt',
+    });
+    // 列表只读取歌曲信息，点播时再取音频。
+    this.version(7).stores({
+      mp3Recent: 'id, playedAt',
+      mp3Files: 'id',
     });
   }
 }

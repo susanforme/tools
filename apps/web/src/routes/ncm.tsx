@@ -1,62 +1,148 @@
 import { FileDropzone } from '../components/file-dropzone';
 import { Button } from '../components/ui/button';
-import { runNcmBatch } from '../lib/ncm-batch';
+import { runNcmBatch, type PackNcm } from '../lib/ncm-batch';
 import { formatMediaBytes } from '../lib/media-tools';
+import type { NcmResponse } from '../workers/ncm.worker';
 import { createFileRoute } from '@tanstack/react-router';
 import { Download, Files, LoaderCircle } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const Route = createFileRoute('/ncm')({ component: NcmPage });
 
-type Result = { name: string; url: string } | { error: string };
+type RowState = Extract<NcmResponse, { index: number }>;
+type BatchState = {
+  page: number;
+  rows: RowState[];
+  success: number;
+  failed: number;
+};
 const PAGE_SIZE = 40;
+
+function emptyBatch(): BatchState {
+  return { page: 0, rows: [], success: 0, failed: 0 };
+}
+
+// 只为当前挂载的下载链接创建 URL，翻页或清空时释放。
+function useDownloadRef(file: File | null) {
+  return useCallback(
+    (anchor: HTMLAnchorElement | null) => {
+      if (!anchor || !file) return;
+      const url = URL.createObjectURL(file);
+      anchor.href = url;
+      return () => URL.revokeObjectURL(url);
+    },
+    [file],
+  );
+}
+
+const TrackRow = memo(function TrackRow({
+  file,
+  state,
+  stopped,
+}: {
+  file: File;
+  state: RowState | null;
+  stopped: boolean;
+}) {
+  const { t } = useTranslation();
+  const download = useDownloadRef(state?.type === 'track' ? state.file : null);
+  return (
+    <li className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+      <div className="min-w-0">
+        <p className="break-all font-medium">{file.name}</p>
+        <span className="text-muted-foreground">
+          {formatMediaBytes(file.size)}
+        </span>
+      </div>
+      {state?.type === 'track' ? (
+        <Button asChild size="sm" variant="outline">
+          <a ref={download} download={state.name}>
+            <Download />
+            {t('ncm.download', {
+              ext: state.name.split('.').pop()?.toUpperCase(),
+            })}
+          </a>
+        </Button>
+      ) : state?.type === 'failed' ? (
+        <span className="text-destructive">{t('ncm.' + state.reason)}</span>
+      ) : (
+        <span className="shrink-0 text-muted-foreground">
+          {stopped
+            ? t('ncm.stopped')
+            : state
+              ? state.percent + '%'
+              : t('ncm.waiting')}
+        </span>
+      )}
+    </li>
+  );
+});
 
 function Batch({ files, clear }: { files: File[]; clear: () => void }) {
   const { t } = useTranslation();
-  const [results, setResults] = useState<Record<number, Result>>({});
-  const [progress, setProgress] = useState<Record<number, number>>({});
+  const batch = useRef<BatchState>(emptyBatch());
+  const [{ page, rows, success, failed }, setView] = useState(emptyBatch);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState('');
   const [packing, setPacking] = useState(false);
-  const [archive, setArchive] = useState('');
-  const [page, setPage] = useState(0);
-  const pack = useRef<(() => void) | null>(null);
+  const [archive, setArchive] = useState<File | null>(null);
+  const archiveRef = useDownloadRef(archive);
+  const pack = useRef<PackNcm | null>(null);
+
+  // 全量状态按索引更新，React 每次只接收当前页的快照。
+  const showPage = useCallback((page: number) => {
+    const state = batch.current;
+    state.page = page;
+    const start = page * PAGE_SIZE;
+    setView({ ...state, rows: state.rows.slice(start, start + PAGE_SIZE) });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    const urls: string[] = [];
-    function link(file: File): string {
-      const url = URL.createObjectURL(file);
-      urls.push(url);
-      return url;
+    const state = batch.current;
+    let frame: number | null = null;
+
+    function flush() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      showPage(state.page);
+    }
+
+    function schedule() {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        showPage(state.page);
+      });
     }
 
     void runNcmBatch(
       files,
       controller.signal,
       (data) => {
+        if (controller.signal.aborted) return;
         switch (data.type) {
           case 'progress':
-            setProgress((prev) => ({ ...prev, [data.index]: data.percent }));
-            break;
-          case 'track': {
-            const result = { name: data.name, url: link(data.file) };
-            setResults((prev) => ({ ...prev, [data.index]: result }));
-            break;
-          }
+          case 'track':
           case 'failed':
-            setResults((prev) => ({
-              ...prev,
-              [data.index]: { error: data.reason },
-            }));
+            state.rows[data.index] = data;
+            if (data.type === 'track') state.success++;
+            if (data.type === 'failed') state.failed++;
+            if (
+              data.type !== 'progress' ||
+              Math.floor(data.index / PAGE_SIZE) === state.page
+            )
+              schedule();
             break;
           case 'zip':
-            setArchive(link(data.file));
+            pack.current = null;
+            setArchive(data.file);
             setPacking(false);
             break;
           case 'error':
             if (data.reason === 'workerFailed') {
+              flush();
               pack.current = null;
               setFinished(true);
             }
@@ -66,11 +152,14 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
         }
       },
       (createZip) => {
+        if (controller.signal.aborted) return;
+        flush();
         pack.current = createZip;
         setFinished(true);
       },
     ).catch((cause: unknown) => {
       if (controller.signal.aborted) return;
+      flush();
       const message = (cause as Error).message;
       setError(message === 'unsupported' ? message : 'ioError');
       pack.current = null;
@@ -79,12 +168,10 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
     });
     return () => {
       controller.abort();
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [files]);
+  }, [files, showPage]);
 
-  const completed = Object.values(results);
-  const success = completed.filter((r) => 'url' in r).length;
   const pages = Math.ceil(files.length / PAGE_SIZE);
   return (
     <>
@@ -93,14 +180,14 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
           {t('ncm.summary', {
             total: files.length,
             success,
-            failed: completed.length - success,
+            failed,
           })}
         </p>
         {finished &&
           success > 1 &&
           (archive ? (
             <Button asChild size="sm">
-              <a download="ncm-audio.zip" href={archive}>
+              <a download="ncm-audio.zip" ref={archiveRef}>
                 <Download />
                 {t('ncm.downloadZip')}
               </a>
@@ -112,7 +199,9 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
               onClick={() => {
                 setError('');
                 setPacking(true);
-                pack.current?.();
+                pack.current?.(
+                  batch.current.rows.filter((row) => row.type === 'track'),
+                );
               }}
             >
               {packing && <LoaderCircle className="animate-spin" />}
@@ -134,45 +223,14 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
       <ul className="divide-y rounded-md border">
         {files
           .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
-          .map((file, i) => {
-            const index = page * PAGE_SIZE + i;
-            const result = results[index];
-            return (
-              <li
-                key={index}
-                className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="break-all font-medium">{file.name}</p>
-                  <span className="text-muted-foreground">
-                    {formatMediaBytes(file.size)}
-                  </span>
-                </div>
-                {result && 'url' in result ? (
-                  <Button asChild size="sm" variant="outline">
-                    <a href={result.url} download={result.name}>
-                      <Download />
-                      {t('ncm.download', {
-                        ext: result.name.split('.').pop()?.toUpperCase(),
-                      })}
-                    </a>
-                  </Button>
-                ) : result ? (
-                  <span className="text-destructive">
-                    {t('ncm.' + result.error)}
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-muted-foreground">
-                    {finished
-                      ? t('ncm.stopped')
-                      : progress[index] !== undefined
-                        ? progress[index] + '%'
-                        : t('ncm.waiting')}
-                  </span>
-                )}
-              </li>
-            );
-          })}
+          .map((file, i) => (
+            <TrackRow
+              key={page * PAGE_SIZE + i}
+              file={file}
+              state={rows[i] ?? null}
+              stopped={finished && (!rows[i] || rows[i].type === 'progress')}
+            />
+          ))}
       </ul>
       {pages > 1 && (
         <div className="flex items-center justify-end gap-3 text-sm">
@@ -180,7 +238,7 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
             size="sm"
             variant="outline"
             disabled={page === 0}
-            onClick={() => setPage(page - 1)}
+            onClick={() => showPage(page - 1)}
           >
             {t('ncm.prev')}
           </Button>
@@ -189,7 +247,7 @@ function Batch({ files, clear }: { files: File[]; clear: () => void }) {
             size="sm"
             variant="outline"
             disabled={page + 1 === pages}
-            onClick={() => setPage(page + 1)}
+            onClick={() => showPage(page + 1)}
           >
             {t('ncm.next')}
           </Button>

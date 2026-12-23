@@ -1069,6 +1069,13 @@ const videoNavItems: NavItem[] = [
     keywords: '视频 gif webp 动图 animation',
   },
   {
+    to: '/mp3',
+    icon: <Headphones className="h-4 w-4 text-emerald-500" />,
+    labelKey: 'mp3.title',
+    keywords:
+      '本地音乐 音频 播放列表 最近播放 歌单 music player audio playlist MP3 FLAC WAV M4A OGG',
+  },
+  {
     to: '/ncm',
     icon: <AudioLines className="h-4 w-4 text-rose-500" />,
     labelKey: 'ncm.title',

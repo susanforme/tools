@@ -1607,6 +1607,15 @@ const videoTools = [
     border: 'hover:border-lime-300 dark:hover:border-lime-700',
   },
   {
+    to: '/mp3' as const,
+    icon: <Headphones className="h-8 w-8 text-emerald-500" />,
+    titleKey: 'mp3.title',
+    descKey: 'mp3.desc',
+    tagKeys: ['mp3.queue', 'mp3.recent'],
+    gradient: 'hover:bg-emerald-50 dark:hover:bg-emerald-950/20',
+    border: 'hover:border-emerald-300 dark:hover:border-emerald-700',
+  },
+  {
     to: '/ncm' as const,
     icon: <AudioLines className="h-8 w-8 text-rose-500" />,
     titleKey: 'ncm.title',

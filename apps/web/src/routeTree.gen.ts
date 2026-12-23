@@ -120,6 +120,7 @@ import { Route as NumberBaseRouteImport } from './routes/number-base'
 import { Route as NetlogViewerRouteImport } from './routes/netlog-viewer'
 import { Route as NcmRouteImport } from './routes/ncm'
 import { Route as MqttPacketRouteImport } from './routes/mqtt-packet'
+import { Route as Mp3RouteImport } from './routes/mp3'
 import { Route as MortgageRouteImport } from './routes/mortgage'
 import { Route as MockDataRouteImport } from './routes/mock-data'
 import { Route as MindMapRouteImport } from './routes/mind-map'
@@ -809,6 +810,11 @@ const NcmRoute = NcmRouteImport.update({
 const MqttPacketRoute = MqttPacketRouteImport.update({
   id: '/mqtt-packet',
   path: '/mqtt-packet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Mp3Route = Mp3RouteImport.update({
+  id: '/mp3',
+  path: '/mp3',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MortgageRoute = MortgageRouteImport.update({
@@ -1623,6 +1629,7 @@ export interface FileRoutesByFullPath {
   '/mind-map': typeof MindMapRoute
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
+  '/mp3': typeof Mp3Route
   '/mqtt-packet': typeof MqttPacketRoute
   '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
@@ -1871,6 +1878,7 @@ export interface FileRoutesByTo {
   '/mind-map': typeof MindMapRoute
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
+  '/mp3': typeof Mp3Route
   '/mqtt-packet': typeof MqttPacketRoute
   '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
@@ -2120,6 +2128,7 @@ export interface FileRoutesById {
   '/mind-map': typeof MindMapRoute
   '/mock-data': typeof MockDataRoute
   '/mortgage': typeof MortgageRoute
+  '/mp3': typeof Mp3Route
   '/mqtt-packet': typeof MqttPacketRoute
   '/ncm': typeof NcmRoute
   '/netlog-viewer': typeof NetlogViewerRoute
@@ -2370,6 +2379,7 @@ export interface FileRouteTypes {
     | '/mind-map'
     | '/mock-data'
     | '/mortgage'
+    | '/mp3'
     | '/mqtt-packet'
     | '/ncm'
     | '/netlog-viewer'
@@ -2618,6 +2628,7 @@ export interface FileRouteTypes {
     | '/mind-map'
     | '/mock-data'
     | '/mortgage'
+    | '/mp3'
     | '/mqtt-packet'
     | '/ncm'
     | '/netlog-viewer'
@@ -2866,6 +2877,7 @@ export interface FileRouteTypes {
     | '/mind-map'
     | '/mock-data'
     | '/mortgage'
+    | '/mp3'
     | '/mqtt-packet'
     | '/ncm'
     | '/netlog-viewer'
@@ -3115,6 +3127,7 @@ export interface RootRouteChildren {
   MindMapRoute: typeof MindMapRoute
   MockDataRoute: typeof MockDataRoute
   MortgageRoute: typeof MortgageRoute
+  Mp3Route: typeof Mp3Route
   MqttPacketRoute: typeof MqttPacketRoute
   NcmRoute: typeof NcmRoute
   NetlogViewerRoute: typeof NetlogViewerRoute
@@ -4005,6 +4018,13 @@ declare module '@tanstack/react-router' {
       path: '/mqtt-packet'
       fullPath: '/mqtt-packet'
       preLoaderRoute: typeof MqttPacketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mp3': {
+      id: '/mp3'
+      path: '/mp3'
+      fullPath: '/mp3'
+      preLoaderRoute: typeof Mp3RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mortgage': {
@@ -5091,6 +5111,7 @@ const rootRouteChildren: RootRouteChildren = {
   MindMapRoute: MindMapRoute,
   MockDataRoute: MockDataRoute,
   MortgageRoute: MortgageRoute,
+  Mp3Route: Mp3Route,
   MqttPacketRoute: MqttPacketRoute,
   NcmRoute: NcmRoute,
   NetlogViewerRoute: NetlogViewerRoute,

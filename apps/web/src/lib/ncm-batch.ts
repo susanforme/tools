@@ -1,4 +1,7 @@
-import type { NcmRequest, NcmResponse, Track } from '../workers/ncm.worker';
+import type { NcmRequest, NcmResponse } from '../workers/ncm.worker';
+import type { Track } from './ncm-zip';
+
+export type PackNcm = (tracks: Track[]) => void;
 
 export function ncmConcurrency(
   count: number,
@@ -32,7 +35,7 @@ export async function runNcmBatch(
   files: File[],
   signal: AbortSignal,
   report: (message: NcmResponse) => void,
-  ready: (pack: () => void) => void,
+  ready: (pack: PackNcm) => void,
 ): Promise<void> {
   if (!navigator.storage?.getDirectory || !navigator.locks)
     throw new Error('unsupported');
@@ -59,7 +62,6 @@ export async function runNcmBatch(
     const pool = new Set<Worker>();
     try {
       signal.throwIfAborted();
-      const tracks: Track[] = [];
       const bases = outputBases(files);
       let next = 0;
       let finished = 0;
@@ -77,11 +79,10 @@ export async function runNcmBatch(
             } satisfies NcmRequest);
             report({ type: 'progress', index, percent: 0 });
           } else if (finished === files.length) {
-            ready(() =>
+            ready((tracks) =>
               worker.postMessage({
                 type: 'zip',
-                directory,
-                tracks: tracks.filter(Boolean),
+                tracks,
               } satisfies NcmRequest),
             );
           } else {
@@ -109,9 +110,11 @@ export async function runNcmBatch(
           };
           worker.onmessage = ({ data }: MessageEvent<NcmResponse>) => {
             if (signal.aborted) return;
-            if (data.type === 'track')
-              tracks[data.index] = { name: data.name, file: data.file };
             report(data);
+            if (data.type === 'zip') {
+              worker.terminate();
+              pool.delete(worker);
+            }
             if (data.type === 'track' || data.type === 'failed') {
               finished++;
               dispatch(worker);
