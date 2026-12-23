@@ -31,7 +31,7 @@ export const organizerWorkspacesZh = {
     processError: '处理失败：文件数据无效或包含不支持的字段',
     ledger: {
       title: '家庭记账本',
-      description: '收支流水、分类预算、账户转账与月度统计',
+      description: '导入微信与支付宝账单，管理收支、预算和账户转账',
       entry: '新增流水',
       budgets: '每月分类预算',
       balances: '账户累计净变动',
@@ -154,7 +154,7 @@ export const organizerWorkspacesEn = {
     ledger: {
       title: 'Household ledger',
       description:
-        'Income, expenses, category budgets, transfers and monthly reports',
+        'Import WeChat and Alipay statements and manage expenses, budgets, and transfers',
       entry: 'Add transaction',
       budgets: 'Monthly category budgets',
       balances: 'Cumulative account changes',

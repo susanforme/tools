@@ -1,5 +1,5 @@
 import { EXPANSION_TOOLS } from '@/lib/tool-expansion-catalog';
-import { NEXT_WORKBENCHES } from '@/lib/next-tool-catalog';
+import { CATALOG_WORKBENCHES } from '@/lib/next-tool-catalog';
 import { PRACTICAL_SCIENCE_TOOLS } from '@/lib/practical-science-catalog';
 import { ANALYSIS_PRODUCTIVITY_TOOLS } from '@/lib/analysis-productivity-catalog';
 import { PRACTICAL_TOOLS } from '@/lib/practical-tool-catalog';
@@ -302,7 +302,7 @@ const encodeTools = [
 ];
 
 const developerExtraTools = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'developer').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'developer').map(
     ({ id, icon: Icon, color, titleKey, descKey }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-8 w-8 ${color}`} />,
@@ -1533,7 +1533,7 @@ const frontendTools = [
 ];
 
 const videoTools = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'video').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'video').map(
     ({ id, icon: Icon, color, titleKey, descKey }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-8 w-8 ${color}`} />,
@@ -1653,7 +1653,7 @@ const videoTools = [
 ];
 
 const lifeTools = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'life').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'life').map(
     ({ id, icon: Icon, color, titleKey, descKey }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-8 w-8 ${color}`} />,

@@ -1,3 +1,4 @@
+import { PostmanConvertPanel } from '@/components/postman-convert-panel';
 import { ToolExtensionSelector } from '@/components/tool-extension-selector';
 import { StringParam, useQueryParam } from '@/hooks/useQueryParams';
 import { OpenApiDiffPanel } from '@/components/modern-web-tool-panels';
@@ -28,7 +29,7 @@ export const Route = createFileRoute('/openapi')({
   ),
 });
 
-type Mode = 'endpoints' | 'schemas' | 'mock' | 'diff';
+type Mode = 'endpoints' | 'schemas' | 'mock' | 'diff' | 'postman';
 
 const SAMPLE = `openapi: 3.0.3
 info:
@@ -101,14 +102,17 @@ function OpenApiPage() {
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
       <h1 className="text-2xl font-bold">{t('openapi.title')}</h1>
       <Tabs value={mode} onValueChange={(value) => setMode(value as Mode)}>
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="endpoints">{t('openapi.endpoints')}</TabsTrigger>
           <TabsTrigger value="schemas">{t('openapi.schemas')}</TabsTrigger>
           <TabsTrigger value="mock">{t('openapi.mock')}</TabsTrigger>
           <TabsTrigger value="diff">{t('modern.openapiDiff')}</TabsTrigger>
+          <TabsTrigger value="postman">{t('postmanConvert.tab')}</TabsTrigger>
         </TabsList>
       </Tabs>
-      {mode === 'diff' ? (
+      {mode === 'postman' ? (
+        <PostmanConvertPanel />
+      ) : mode === 'diff' ? (
         <OpenApiDiffPanel />
       ) : (
         <>

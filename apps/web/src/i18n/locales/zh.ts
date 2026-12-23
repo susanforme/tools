@@ -1,3 +1,10 @@
+import { aiChatViewerZh } from './ai-chat-viewer';
+import { codeContextZh } from './code-context';
+import { invoiceLedgerZh } from './invoice-ledger';
+import { mediaExpansionZh } from './media-expansion';
+import { threadDumpZh } from './thread-dump';
+import { tokenCounterZh } from './token-counter';
+import { webDevZh } from './web-dev-tools';
 import { practicalWorkbenchesZh } from './practical-workbenches';
 import { lifeWorkspaceZh } from './life-workspace';
 import { mediaWorkspaceZh } from './media-workspaces';
@@ -53,6 +60,36 @@ import { zh as inspectionFiles } from './inspection-files';
 import { zh as inspectionLogs } from './inspection-logs';
 import { zh as inspectionMcp } from './inspection-mcp';
 const zh = {
+  ...aiChatViewerZh,
+  ...codeContextZh,
+  ...invoiceLedgerZh,
+  mediaExpansion: mediaExpansionZh,
+  threadDump: threadDumpZh,
+  tokenCounter: tokenCounterZh,
+  ...webDevZh,
+  officePreview: {
+    title: '办公文档预览与编辑',
+    unsaved: '有未导出的更改',
+    discard: '更改尚未导出。确定要放弃这些更改吗？',
+    export: '导出 {{format}}',
+    watermark: '水印文字',
+    rotate: '旋转全部页面',
+    apply: '预览修改',
+    description: '编辑并导出 Word、Excel 和 PowerPoint，旋转 PDF 页面或添加水印',
+    choose: '选择文件',
+    drop: '将文档拖到这里，或点击选择文件',
+    limit: '单个文件不超过 {{size}} MB',
+    change: '更换文件',
+    close: '关闭文档',
+    loading: '正在加载文档…',
+    errors: {
+      pdf: 'PDF 处理失败，请检查文件是否损坏或已加密。',
+      type: '不支持此文件格式，请选择列表中的文档。',
+      size: '文件超过 {{size}} MB，请选择较小的文件。',
+      empty: '文件为空，请重新选择。',
+      network: '编辑器加载失败，请检查网络后重试。',
+    },
+  },
   ...newToolsZh,
   ...nextToolsZh,
   ...practicalWorkbenchesZh,
@@ -334,6 +371,12 @@ const zh = {
   },
   shell: {
     home: '首页',
+    openSidebar: '展开左侧菜单',
+    closeSidebar: '收起左侧菜单',
+    openHeader: '展开顶部栏',
+    closeHeader: '收起顶部栏',
+    openMobileMenu: '打开导航菜单',
+    closeMobileMenu: '关闭导航菜单',
     allTools: '所有工具',
     developerTools: '开发工具',
     textAndConversion: '文本与转换',
@@ -1591,7 +1634,7 @@ const zh = {
       },
       harAnalyzer: {
         title: 'HAR 分析器',
-        desc: '分析请求耗时、体积和失败状态',
+        desc: '查看请求瀑布图，对比两次录制的耗时、体积和状态',
         tagWaterfall: '瀑布图',
         tagTiming: '耗时 / 体积',
       },
@@ -1675,7 +1718,7 @@ const zh = {
       },
       openapi: {
         title: 'OpenAPI 工具',
-        desc: '查看接口并提取请求示例与 Schema',
+        desc: '查看和对比接口定义，将 Postman 集合转为 OpenAPI 或 cURL',
         tagEndpoints: '接口列表',
         tagSchema: 'Schema',
       },
@@ -2223,7 +2266,7 @@ const zh = {
       },
       fontTool: {
         title: '字体查看器',
-        desc: '解析本地字体，分页查看全部字形并预览自定义文案',
+        desc: '查看字形、预览字体并导出 WOFF2 子集和 CSS',
         tagGlyphs: '全部字形',
         tagPreview: '文案预览',
         tagWorker: 'Web Worker',
@@ -2276,7 +2319,7 @@ const zh = {
       },
       imageTool: {
         title: '图片处理工具',
-        desc: '格式转换(WebP/AVIF)、Base64 互转、尺寸裁剪、Retina 分辨率生成、骨架屏代码',
+        desc: '批量转换 HEIC，支持 WebP、AVIF、Base64、裁剪和 Retina 尺寸',
         tagConvert: '格式转换',
         tagBase64: 'Base64',
         tagRetina: 'Retina',

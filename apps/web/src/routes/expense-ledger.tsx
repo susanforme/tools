@@ -12,6 +12,7 @@ import {
   useOrganizerStore,
 } from '@/components/organizer-store';
 import { ChoiceField } from '@/components/calculator-ui';
+import { PaymentStatementImport } from '@/components/payment-statement-import';
 import { Button } from '@/components/ui/button';
 import { StringParam, useQueryParam } from '@/hooks/useQueryParams';
 import {
@@ -306,6 +307,15 @@ function ExpenseLedgerPage() {
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{tr('ledger.limits')}</p>
+      <PaymentStatementImport
+        entries={store.data.entries}
+        onImport={(rows) =>
+          store.setData((data) => ({
+            ...data,
+            entries: [...data.entries, ...rows],
+          }))
+        }
+      />
       {error && (
         <p role="alert" className="text-destructive">
           {error}
@@ -336,7 +346,9 @@ function ExpenseLedgerPage() {
                 <TableCell className="p-2 whitespace-nowrap">
                   {e.date}
                 </TableCell>
-                <TableCell>{tr(e.kind)}</TableCell>
+                <TableCell>
+                  {e.refundOf ? t('paymentStatement.refund') : tr(e.kind)}
+                </TableCell>
                 <TableCell>{e.category}</TableCell>
                 <TableCell>
                   {e.account}

@@ -2,7 +2,7 @@ import {
   EXPANSION_TOOLS,
   EXPANSION_KEYWORDS,
 } from '@/lib/tool-expansion-catalog';
-import { NEXT_WORKBENCHES } from '@/lib/next-tool-catalog';
+import { CATALOG_WORKBENCHES } from '@/lib/next-tool-catalog';
 import {
   PRACTICAL_SCIENCE_TOOLS,
   PRACTICAL_SCIENCE_KEYWORDS,
@@ -17,6 +17,7 @@ import { api } from '@/lib/api';
 import { assertSessionActive } from '@/lib/optional-auth';
 import { queryClient } from '@/lib/query-client';
 import { getToolShell } from '@/lib/tool-shells';
+import { cn } from '@/lib/utils';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -99,6 +100,10 @@ import {
   Network,
   Paintbrush,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelTopClose,
+  PanelTopOpen,
   QrCode,
   Ratio,
   Regex as RegexIcon,
@@ -526,7 +531,7 @@ const frontendNavItems: NavItem[] = [
     icon: <Type className="w-4 h-4 text-emerald-500" />,
     labelKey: 'nav.font',
     keywords:
-      'font glyph ttf otf woff woff2 typeface typography 字体 搭配 可变轴 行高 排版 fluid variation',
+      'font glyph ttf otf woff woff2 unicode-range typeface typography 字体 子集 分包 搭配 可变轴 行高 排版 fluid variation',
   },
   {
     to: '/css-unit',
@@ -584,6 +589,7 @@ const frontendNavItems: NavItem[] = [
     to: '/image',
     icon: <ImageIcon className="w-4 h-4 text-sky-500" />,
     labelKey: 'nav.imageTool',
+    keywords: 'image 图片 格式转换 HEIC HEIF JPG PNG 批量 iPhone',
   },
   {
     to: '/image-compare',
@@ -651,7 +657,7 @@ const designNavItems = frontendNavItems.filter(
     item.to !== '/og-preview',
 );
 const developerToolNavItems: NavItem[] = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'developer').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'developer').map(
     ({ id, icon: Icon, color, titleKey, keywords }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-4 w-4 ${color}`} />,
@@ -924,7 +930,7 @@ const developerToolNavItems: NavItem[] = [
     to: '/har-analyzer',
     icon: <Activity className="h-4 w-4 text-cyan-500" />,
     labelKey: 'nav.harAnalyzer',
-    keywords: 'har network waterfall request timing size headers 网络 瀑布图',
+    keywords: 'har network waterfall request timing size headers compare diff 网络 瀑布图 请求对比',
   },
   {
     to: '/hex-inspector',
@@ -957,7 +963,7 @@ const developerToolNavItems: NavItem[] = [
     icon: <FileCode2 className="h-4 w-4 text-blue-500" />,
     labelKey: 'nav.openapi',
     keywords:
-      'openapi swagger endpoint schema curl mock response example 接口 响应示例',
+      'openapi swagger postman collection endpoint schema curl mock response example 接口 集合转换 响应示例',
   },
   {
     to: '/cron',
@@ -1029,7 +1035,7 @@ const conversionNavItems = [
   ...textNavItems,
 ];
 const videoNavItems: NavItem[] = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'video').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'video').map(
     ({ id, icon: Icon, color, titleKey, keywords }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-4 w-4 ${color}`} />,
@@ -1096,7 +1102,7 @@ const videoNavItems: NavItem[] = [
   },
 ];
 const lifeNavItems: NavItem[] = [
-  ...NEXT_WORKBENCHES.filter((tool) => tool.category === 'life').map(
+  ...CATALOG_WORKBENCHES.filter((tool) => tool.category === 'life').map(
     ({ id, icon: Icon, color, titleKey, keywords }) => ({
       to: `/${id}` as const,
       icon: <Icon className={`h-4 w-4 ${color}`} />,
@@ -1638,6 +1644,10 @@ function useFavoriteCategory(): CategoryDef | null {
 
 // ─── 移动端抽屉导航 ────────────────────────────────────────
 
+const SHELL_TRANSITION =
+  'duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+const HEADER_CONTROL_TOP = 'top-[calc((var(--shell-header-offset)-2rem)/2)]';
+
 function MobileNav() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -1649,42 +1659,40 @@ function MobileNav() {
     ? [favoriteCategory, ...ALL_CATEGORIES]
     : ALL_CATEGORIES;
 
-  // 打开时锁定 html 元素滚动（比锁 body 更可靠，兼容移动端 Safari）
+  const close = React.useCallback(() => {
+    setOpen(false);
+    setExpandedCat(null);
+  }, []);
+
   useEffect(() => {
+    if (!open) return;
+
+    // 锁定页面滚动，关闭抽屉时恢复原位置。
     const html = document.documentElement;
-    if (open) {
-      // 保存当前滚动位置，防止 iOS 弹回
-      const scrollY = window.scrollY;
-      html.style.overflow = 'hidden';
-      html.style.position = 'fixed';
-      html.style.width = '100%';
-      html.style.top = `-${scrollY}px`;
-    } else {
-      const top = html.style.top;
-      html.style.overflow = '';
-      html.style.position = '';
-      html.style.width = '';
-      html.style.top = '';
-      // 恢复滚动位置
-      if (top) {
-        window.scrollTo(0, -parseInt(top, 10));
-      }
-    }
-    return () => {
-      html.style.overflow = '';
-      html.style.position = '';
-      html.style.width = '';
-      html.style.top = '';
+    const scrollY = window.scrollY;
+    html.style.overflow = 'hidden';
+    html.style.position = 'fixed';
+    html.style.width = '100%';
+    html.style.top = `-${scrollY}px`;
+
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const onResize = () => {
+      if (desktop.matches) close();
     };
-  }, [open]);
+    desktop.addEventListener('change', onResize);
+
+    return () => {
+      desktop.removeEventListener('change', onResize);
+      html.style.overflow = '';
+      html.style.position = '';
+      html.style.width = '';
+      html.style.top = '';
+      window.scrollTo(0, scrollY);
+    };
+  }, [open, close]);
 
   const toggleCat = (key: string) => {
     setExpandedCat((prev) => (prev === key ? null : key));
-  };
-
-  const close = () => {
-    setOpen(false);
-    setExpandedCat(null);
   };
 
   // 遮罩 + 抽屉用 Portal 渲染到 document.body，
@@ -1695,7 +1703,7 @@ function MobileNav() {
       <div
         className={`
           fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm
-          transition-opacity duration-300
+          transition-opacity ${SHELL_TRANSITION}
           ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
         `}
         onClick={close}
@@ -1703,12 +1711,14 @@ function MobileNav() {
 
       {/* 抽屉 */}
       <div
+        id="mobile-navigation"
+        inert={!open}
         className={`
           fixed top-0 left-0 h-full w-72 max-w-[85vw] z-[101]
           bg-background border-r shadow-xl
           flex flex-col
-          transition-transform duration-300 ease-out
-          ${open ? 'translate-x-0' : '-translate-x-full'}
+          transition-[translate,opacity] ${SHELL_TRANSITION}
+          ${open ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}
         `}
       >
         {/* 抽屉头部 */}
@@ -1723,7 +1733,7 @@ function MobileNav() {
           </Link>
           <button
             onClick={close}
-            aria-label="关闭导航菜单"
+            aria-label={t('shell.closeMobileMenu')}
             className="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -1789,14 +1799,22 @@ function MobileNav() {
 
   return (
     <>
-      {/* 汉堡按钮（保留在 header 内正常流） */}
-      <button
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
         onClick={() => setOpen(true)}
-        aria-label="打开导航菜单"
-        className="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+        aria-label={t('shell.openMobileMenu')}
+        aria-controls="mobile-navigation"
+        aria-expanded={open}
+        className={cn(
+          'fixed left-4 z-50 cursor-pointer text-muted-foreground transition-[top,background-color,color] lg:hidden',
+          HEADER_CONTROL_TOP,
+          SHELL_TRANSITION,
+        )}
       >
-        <Menu className="w-5 h-5" />
-      </button>
+        <Menu className="size-5" />
+      </Button>
 
       {/* 遮罩 + 抽屉挂载到 body */}
       {drawer}
@@ -1818,7 +1836,7 @@ const SIDEBAR_ITEMS = [
   { category: 'life', labelKey: 'shell.lifeTools', icon: Flower2 },
 ] as const;
 
-function DesktopSidebar() {
+function DesktopSidebar({ open }: { open: boolean }) {
   const { t } = useTranslation();
   const location = useRouterState({
     select: (state) => ({
@@ -1832,12 +1850,25 @@ function DesktopSidebar() {
   const activeCategory = location.category;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r bg-background lg:flex">
-      <Link to="/" className="flex h-[68px] items-center gap-3 border-b px-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shadow-blue-500/25">
+    <aside
+      id="desktop-sidebar"
+      inert={!open}
+      className={cn(
+        'absolute inset-y-0 right-0 flex w-[calc(var(--shell-sidebar-width)-1px)] flex-col transition-opacity',
+        SHELL_TRANSITION,
+        !open && 'opacity-0',
+      )}
+    >
+      <Link
+        to="/"
+        className="flex h-(--shell-header-height) shrink-0 items-center gap-2 border-b pl-4 pr-20"
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shadow-blue-500/25">
           <Code2 className="h-5 w-5" />
         </span>
-        <span className="text-xl font-bold tracking-tight">Breeze Tools</span>
+        <span className="truncate text-lg font-bold tracking-tight">
+          Breeze Tools
+        </span>
       </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
@@ -1888,6 +1919,74 @@ function DesktopSidebar() {
 }
 
 // ─── 根文档 ────────────────────────────────────────────────
+
+function useShellPanel(panel: 'sidebar' | 'header') {
+  const key = `breeze-tools:shell:${panel}`;
+  // 首次渲染直接使用本机偏好，避免刷新时先显示展开状态。
+  const [open, setOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem(key) !== 'closed';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggle = () => {
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    try {
+      window.localStorage.setItem(key, nextOpen ? 'open' : 'closed');
+    } catch {
+      // 浏览器禁用存储时，当前页面仍可切换布局。
+    }
+  };
+
+  return [open, toggle] as const;
+}
+
+function ShellToggle({
+  controls,
+  expanded,
+  label,
+  side,
+  className,
+  onClick,
+  children,
+}: {
+  controls: string;
+  expanded: boolean;
+  label: string;
+  side: 'bottom' | 'right';
+  className: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={label}
+          aria-controls={controls}
+          aria-expanded={expanded}
+          onClick={onClick}
+          className={cn(
+            'cursor-pointer text-muted-foreground transition-[top,right,background-color,color]',
+            SHELL_TRANSITION,
+            className,
+          )}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side={side} sideOffset={6}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 function AuthNav() {
   const { t } = useTranslation();
@@ -2010,6 +2109,9 @@ function RootDocument() {
 
 function RootContent() {
   const { t } = useTranslation();
+  const [sidebarOpen, toggleSidebar] = useShellPanel('sidebar');
+  const [headerOpen, toggleHeader] = useShellPanel('header');
+  const headerLabel = t(headerOpen ? 'shell.closeHeader' : 'shell.openHeader');
   const shell = useRouterState({
     select: (state) => getToolShell(state.location.pathname),
   });
@@ -2024,44 +2126,120 @@ function RootContent() {
               <Outlet />
             </main>
           ) : (
-            <div className="min-h-screen bg-background text-foreground">
-              <DesktopSidebar />
-              <header className="fixed left-0 right-0 top-0 z-50 h-[68px] border-b bg-background/90 backdrop-blur-xl lg:left-64">
-                <nav className="flex h-full items-center gap-2 px-4 sm:gap-4 lg:px-8">
-                  <div className="shrink-0 lg:hidden">
-                    <MobileNav />
-                  </div>
-                  <Link
-                    to="/"
-                    className="flex shrink-0 items-center gap-2 font-bold lg:hidden"
-                  >
-                    <Code2 className="h-5 w-5 text-blue-600" />
-                    <span className="hidden sm:inline">Breeze Tools</span>
-                  </Link>
-                  <ToolSearch />
-                  <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Link
-                          to="/"
-                          search={{ category: 'favorites' }}
-                          aria-label={t('shell.favorites')}
-                          className="hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
-                        >
-                          <Star className="h-4 w-4" />
-                        </Link>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" sideOffset={6}>
-                        {t('shell.favorites')}
-                      </TooltipContent>
-                    </Tooltip>
-                    <ThemeToggle />
-                    <LangSwitcher />
-                    <AuthNav />
-                  </div>
-                </nav>
-              </header>
-              <main className="min-h-screen pt-[68px] lg:pl-64">
+            <div
+              className={cn(
+                'min-h-screen bg-background text-foreground [--shell-header-height:68px] [--shell-sidebar-width:16rem] [--shell-sidebar-offset:0px]',
+                sidebarOpen
+                  ? 'lg:[--shell-sidebar-offset:var(--shell-sidebar-width)]'
+                  : 'lg:[--shell-sidebar-offset:3rem]',
+                headerOpen
+                  ? '[--shell-header-offset:var(--shell-header-height)]'
+                  : '[--shell-header-offset:44px] lg:[--shell-header-offset:0px]',
+              )}
+            >
+              <div
+                className={cn(
+                  'fixed inset-y-0 left-0 z-40 hidden w-(--shell-sidebar-offset) overflow-hidden border-r bg-background transition-[width] lg:block',
+                  SHELL_TRANSITION,
+                )}
+              >
+                <ShellToggle
+                  controls="desktop-sidebar"
+                  expanded={sidebarOpen}
+                  label={t(
+                    sidebarOpen ? 'shell.closeSidebar' : 'shell.openSidebar',
+                  )}
+                  side={sidebarOpen ? 'bottom' : 'right'}
+                  className={cn(
+                    'absolute top-[18px] z-10',
+                    sidebarOpen ? 'right-11' : 'right-1.75',
+                  )}
+                  onClick={toggleSidebar}
+                >
+                  {sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
+                </ShellToggle>
+                <ShellToggle
+                  controls="app-header"
+                  expanded={headerOpen}
+                  label={headerLabel}
+                  side={sidebarOpen ? 'bottom' : 'right'}
+                  className={cn(
+                    'absolute right-1.75 z-10',
+                    sidebarOpen ? 'top-[18px]' : 'top-[54px]',
+                  )}
+                  onClick={toggleHeader}
+                >
+                  {headerOpen ? <PanelTopClose /> : <PanelTopOpen />}
+                </ShellToggle>
+                <DesktopSidebar open={sidebarOpen} />
+              </div>
+              <MobileNav />
+              <div
+                className={cn(
+                  'fixed top-0 right-0 left-(--shell-sidebar-offset) z-40 h-(--shell-header-offset) bg-background/90 backdrop-blur-xl transition-[height,left]',
+                  SHELL_TRANSITION,
+                )}
+              >
+                <header
+                  id="app-header"
+                  inert={!headerOpen}
+                  className={cn(
+                    'absolute inset-x-0 bottom-0 h-(--shell-header-height) border-b transition-opacity',
+                    SHELL_TRANSITION,
+                    !headerOpen && 'opacity-0',
+                  )}
+                >
+                  <nav className="flex h-full items-center gap-2 px-14 sm:gap-4 lg:px-8">
+                    <Link
+                      to="/"
+                      className="hidden shrink-0 items-center gap-2 font-bold min-[380px]:flex lg:hidden"
+                    >
+                      <Code2 className="h-5 w-5 text-blue-600" />
+                      <span className="hidden sm:inline">Breeze Tools</span>
+                    </Link>
+                    <ToolSearch />
+                    <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Link
+                            to="/"
+                            search={{ category: 'favorites' }}
+                            aria-label={t('shell.favorites')}
+                            className="hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
+                          >
+                            <Star className="h-4 w-4" />
+                          </Link>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" sideOffset={6}>
+                          {t('shell.favorites')}
+                        </TooltipContent>
+                      </Tooltip>
+                      <ThemeToggle />
+                      <LangSwitcher />
+                      <AuthNav />
+                    </div>
+                  </nav>
+                </header>
+              </div>
+              <ShellToggle
+                controls="app-header"
+                expanded={headerOpen}
+                label={headerLabel}
+                side="bottom"
+                className={cn(
+                  'fixed right-4 z-50 lg:hidden',
+                  HEADER_CONTROL_TOP,
+                )}
+                onClick={toggleHeader}
+              >
+                {headerOpen ? <PanelTopClose /> : <PanelTopOpen />}
+              </ShellToggle>
+              <main
+                className={cn(
+                  'min-h-screen pt-(--shell-header-offset) pl-(--shell-sidebar-offset) transition-[padding-top,padding-left]',
+                  SHELL_TRANSITION,
+                )}
+              >
                 <Outlet />
               </main>
             </div>

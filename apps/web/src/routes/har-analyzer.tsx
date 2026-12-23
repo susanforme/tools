@@ -1,3 +1,4 @@
+import { HarComparePanel } from '@/components/har-compare-panel';
 import { ToolExtensionSelector } from '@/components/tool-extension-selector';
 import { FileDropzone } from '@/components/file-dropzone';
 import { HttpLogPanel } from '@/components/extra-tool-panels';
@@ -25,6 +26,8 @@ export const Route = createFileRoute('/har-analyzer')({
   ),
 });
 
+type Mode = 'har' | 'compare' | 'logs' | 'structured-logs';
+
 type View = 'waterfall' | 'failures' | 'slow' | 'size' | 'domains';
 
 function bytes(value: number): string {
@@ -35,11 +38,7 @@ function bytes(value: number): string {
 
 function HarAnalyzerPage() {
   const { t } = useTranslation();
-  const [mode, setMode] = useQueryParam<'har' | 'logs' | 'structured-logs'>(
-    'tab',
-    StringParam,
-    'har',
-  );
+  const [mode, setMode] = useQueryParam<Mode>('tab', StringParam, 'har');
   const [view, setView] = useQueryParam<View>('view', StringParam, 'waterfall');
   const [analysis, setAnalysis] = useState<HarAnalysis | null>(null);
   const [selected, setSelected] = useState<HarEntry | null>(null);
@@ -83,19 +82,17 @@ function HarAnalyzerPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6">
       <h1 className="text-2xl font-bold">{t('harAnalyzer.title')}</h1>
-      <Tabs
-        value={mode}
-        onValueChange={(value) =>
-          setMode(value as 'har' | 'logs' | 'structured-logs')
-        }
-      >
-        <TabsList>
+      <Tabs value={mode} onValueChange={(value) => setMode(value as Mode)}>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="har">HAR</TabsTrigger>
+          <TabsTrigger value="compare">{t('harCompare.tab')}</TabsTrigger>
           <TabsTrigger value="logs">{t('harAnalyzer.httpLogs')}</TabsTrigger>
           <TabsTrigger value="structured-logs">logfmt / Syslog</TabsTrigger>
         </TabsList>
       </Tabs>
-      {mode === 'logs' ? (
+      {mode === 'compare' ? (
+        <HarComparePanel />
+      ) : mode === 'logs' ? (
         <HttpLogPanel />
       ) : mode === 'structured-logs' ? (
         <StructuredLogPanel />

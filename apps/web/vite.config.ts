@@ -388,7 +388,8 @@ const config = defineConfig(async ({ command }) => ({
         ],
       },
     }),
-    devtools(),
+    // Router 面板只使用客户端事件，避免多个 Vite 实例争用 42069 端口。
+    devtools({ eventBusConfig: { enabled: false } }),
     tailwindcss(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     viteReact(),

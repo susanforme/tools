@@ -1,4 +1,5 @@
 import { ToolExtensionSelector } from '@/components/tool-extension-selector';
+import { WebFontOptimization } from '@/components/web-font-optimization';
 import { MediaFont } from '@/components/media-font';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -59,14 +60,19 @@ function FontPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 space-y-4">
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="inspect">{t('fontTool.title')}</TabsTrigger>
           <TabsTrigger value="layout">
             {t('mediaWorkflow.typesetting')}
           </TabsTrigger>
+          <TabsTrigger value="web">
+            {t('mediaExpansion.font.title')}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
-      {tab === 'layout' ? <MediaFont /> : <FontInspector />}
+      {tab === 'layout' && <MediaFont />}
+      {tab === 'web' && <WebFontOptimization />}
+      {tab !== 'layout' && tab !== 'web' && <FontInspector />}
     </div>
   );
 }

@@ -1,3 +1,10 @@
+import { aiChatViewerEn } from './ai-chat-viewer';
+import { codeContextEn } from './code-context';
+import { invoiceLedgerEn } from './invoice-ledger';
+import { mediaExpansionEn } from './media-expansion';
+import { threadDumpEn } from './thread-dump';
+import { tokenCounterEn } from './token-counter';
+import { webDevEn } from './web-dev-tools';
 import { practicalWorkbenchesEn } from './practical-workbenches';
 import { lifeWorkspaceEn } from './life-workspace';
 import { mediaWorkspaceEn } from './media-workspaces';
@@ -53,6 +60,37 @@ import { en as inspectionFiles } from './inspection-files';
 import { en as inspectionLogs } from './inspection-logs';
 import { en as inspectionMcp } from './inspection-mcp';
 const en = {
+  ...aiChatViewerEn,
+  ...codeContextEn,
+  ...invoiceLedgerEn,
+  mediaExpansion: mediaExpansionEn,
+  threadDump: threadDumpEn,
+  tokenCounter: tokenCounterEn,
+  ...webDevEn,
+  officePreview: {
+    title: 'Office document viewer and editor',
+    unsaved: 'Unsaved changes',
+    discard: 'Your edits have not been exported. Discard these changes?',
+    export: 'Export {{format}}',
+    watermark: 'Watermark text',
+    rotate: 'Rotate all pages',
+    apply: 'Preview changes',
+    description:
+      'Edit and export Word, Excel and PowerPoint files, or rotate and watermark PDFs',
+    choose: 'Choose file',
+    drop: 'Drop a document here or click to choose a file',
+    limit: 'Up to {{size}} MB per file',
+    change: 'Change file',
+    close: 'Close document',
+    loading: 'Loading document…',
+    errors: {
+      pdf: 'Could not process PDF. Check for damage or encryption.',
+      type: 'Unsupported file format. Choose one of the listed formats.',
+      size: 'File exceeds {{size}} MB. Choose a smaller file.',
+      empty: 'The file is empty. Choose another file.',
+      network: 'Could not load the editor. Check your connection and try again.',
+    },
+  },
   ...newToolsEn,
   ...nextToolsEn,
   ...practicalWorkbenchesEn,
@@ -334,6 +372,12 @@ const en = {
   },
   shell: {
     home: 'Home',
+    openSidebar: 'Expand sidebar',
+    closeSidebar: 'Collapse sidebar',
+    openHeader: 'Expand header',
+    closeHeader: 'Collapse header',
+    openMobileMenu: 'Open navigation menu',
+    closeMobileMenu: 'Close navigation menu',
     allTools: 'All tools',
     developerTools: 'Developer tools',
     textAndConversion: 'Text & conversion',
@@ -1624,7 +1668,7 @@ const en = {
       },
       harAnalyzer: {
         title: 'HAR Analyzer',
-        desc: 'Analyze request timing, size, and failures',
+        desc: 'Inspect request waterfalls and compare timing, size, and status across captures',
         tagWaterfall: 'Waterfall',
         tagTiming: 'Timing / size',
       },
@@ -1708,7 +1752,7 @@ const en = {
       },
       openapi: {
         title: 'OpenAPI Tool',
-        desc: 'Inspect endpoints and extract request examples and schemas',
+        desc: 'Inspect and compare API definitions, or convert Postman collections to OpenAPI or cURL',
         tagEndpoints: 'Endpoints',
         tagSchema: 'Schema',
       },
@@ -2180,7 +2224,7 @@ const en = {
       },
       fontTool: {
         title: 'Font Inspector',
-        desc: 'Inspect every glyph in a local font and preview custom text',
+        desc: 'Inspect glyphs, preview fonts, and export WOFF2 subsets with CSS',
         tagGlyphs: 'All glyphs',
         tagPreview: 'Text preview',
         tagWorker: 'Web Worker',
@@ -2266,7 +2310,7 @@ const en = {
       },
       imageTool: {
         title: 'Image Tools',
-        desc: 'Format conversion (WebP/AVIF), Base64, cropping, Retina scaling, skeleton screens',
+        desc: 'Convert HEIC in batches, convert WebP and AVIF, crop images, and generate Retina sizes',
         tagConvert: 'Convert',
         tagBase64: 'Base64',
         tagRetina: 'Retina',

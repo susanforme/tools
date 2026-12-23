@@ -1,3 +1,5 @@
+import { HeicConverter } from '@/components/heic-converter';
+import { StringParam, useQueryParam } from '@/hooks/useQueryParams';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   Check,
@@ -1109,7 +1111,6 @@ function SkeletonTab() {
 
   return (
     <div className="space-y-4">
-
       <ImageUploader
         image={image}
         onChange={setImage}
@@ -1246,8 +1247,19 @@ function SkeletonTab() {
 
 // ─── ImageToolPage ─────────────────────────────────────────────────────────
 
+const IMAGE_TABS = [
+  'convert',
+  'base64',
+  'crop',
+  'retina',
+  'skeleton',
+  'heic',
+] as const;
+type ImageTab = (typeof IMAGE_TABS)[number];
+
 function ImageToolPage() {
   const { t } = useTranslation();
+  const [tab, setTab] = useQueryParam<ImageTab>('tab', StringParam, 'convert');
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
@@ -1260,7 +1272,10 @@ function ImageToolPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="convert">
+      <Tabs
+        value={IMAGE_TABS.includes(tab) ? tab : 'convert'}
+        onValueChange={(value) => setTab(value as ImageTab)}
+      >
         <TabsList className="flex-wrap h-auto gap-1">
           <TabsTrigger value="convert">{t('imageTool.tabConvert')}</TabsTrigger>
           <TabsTrigger value="base64">{t('imageTool.tabBase64')}</TabsTrigger>
@@ -1269,8 +1284,14 @@ function ImageToolPage() {
           <TabsTrigger value="skeleton">
             {t('imageTool.tabSkeleton')}
           </TabsTrigger>
+          <TabsTrigger value="heic">
+            {t('mediaExpansion.heic.title')}
+          </TabsTrigger>
         </TabsList>
 
+        <TabsContent value="heic" className="mt-4">
+          <HeicConverter />
+        </TabsContent>
         <TabsContent value="convert" className="mt-4">
           <ConvertTab />
         </TabsContent>

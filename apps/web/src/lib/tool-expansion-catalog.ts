@@ -1,5 +1,6 @@
 import {
   ClipboardList,
+  Files,
   GraduationCap,
   PaintRoller,
   Route,
@@ -9,6 +10,15 @@ import {
   Wallpaper,
 } from 'lucide-react';
 export const EXPANSION_TOOLS = [
+  {
+    id: 'office-preview',
+    icon: Files,
+    color: 'text-blue-500',
+    titleKey: 'officePreview.title',
+    descKey: 'officePreview.description',
+    keywords:
+      '办公 文档 预览 编辑 保存 导出 阅读 表格 工作簿 演示文稿 幻灯片 office viewer editor export word doc docx excel xlsx xls xlsm powerpoint ppt pptx odt ods odp csv tsv pdf',
+  },
   {
     id: 'home-projects',
     icon: PaintRoller,

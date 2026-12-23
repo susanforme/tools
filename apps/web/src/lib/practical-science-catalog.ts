@@ -22,7 +22,7 @@ export const PRACTICAL_SCIENCE_TOOLS = [
     color: 'text-emerald-500',
     titleKey: 'organizerTools.ledger.title',
     descKey: 'organizerTools.ledger.description',
-    keywords: '记账 账本 收支 预算 转账 账户 expense ledger budget',
+    keywords: '记账 账本 收支 预算 转账 账户 微信 支付宝 账单 退款 对账 expense ledger budget WeChat Alipay statement',
   },
   {
     id: 'photography-toolbox',

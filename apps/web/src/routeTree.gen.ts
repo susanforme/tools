@@ -37,6 +37,8 @@ import { Route as TravelCostRouteImport } from './routes/travel-cost'
 import { Route as TraceContextRouteImport } from './routes/trace-context'
 import { Route as TournamentBracketRouteImport } from './routes/tournament-bracket'
 import { Route as TotpRouteImport } from './routes/totp'
+import { Route as TokenCounterRouteImport } from './routes/token-counter'
+import { Route as ThreadDumpRouteImport } from './routes/thread-dump'
 import { Route as TextToSpeechRouteImport } from './routes/text-to-speech'
 import { Route as TextEncodingRouteImport } from './routes/text-encoding'
 import { Route as TextRouteImport } from './routes/text'
@@ -114,6 +116,7 @@ import { Route as OpenpgpRouteImport } from './routes/openpgp'
 import { Route as OpenapiRouteImport } from './routes/openapi'
 import { Route as OgPreviewRouteImport } from './routes/og-preview'
 import { Route as OfficeWorkbenchRouteImport } from './routes/office-workbench'
+import { Route as OfficePreviewRouteImport } from './routes/office-preview'
 import { Route as OcrRouteImport } from './routes/ocr'
 import { Route as OauthRouteImport } from './routes/oauth'
 import { Route as NumberBaseRouteImport } from './routes/number-base'
@@ -145,6 +148,7 @@ import { Route as JsonRouteImport } from './routes/json'
 import { Route as JsRouteImport } from './routes/js'
 import { Route as Ipv6RouteImport } from './routes/ipv6'
 import { Route as IpLookupRouteImport } from './routes/ip-lookup'
+import { Route as InvoiceToolRouteImport } from './routes/invoice-tool'
 import { Route as ImageVectorizerRouteImport } from './routes/image-vectorizer'
 import { Route as ImagePrivacyRouteImport } from './routes/image-privacy'
 import { Route as ImagePaletteRouteImport } from './routes/image-palette'
@@ -224,6 +228,7 @@ import { Route as CookieRouteImport } from './routes/cookie'
 import { Route as ContrastRouteImport } from './routes/contrast'
 import { Route as ContactsToolRouteImport } from './routes/contacts-tool'
 import { Route as ColorConverterRouteImport } from './routes/color-converter'
+import { Route as CodeContextRouteImport } from './routes/code-context'
 import { Route as ClipPathEditorRouteImport } from './routes/clip-path-editor'
 import { Route as CitationToolRouteImport } from './routes/citation-tool'
 import { Route as CipherRouteImport } from './routes/cipher'
@@ -255,6 +260,7 @@ import { Route as ArrowViewerRouteImport } from './routes/arrow-viewer'
 import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as AmbientSoundRouteImport } from './routes/ambient-sound'
 import { Route as AlgorithmLabRouteImport } from './routes/algorithm-lab'
+import { Route as AiChatViewerRouteImport } from './routes/ai-chat-viewer'
 import { Route as IndexRouteImport } from './routes/index'
 
 const YamlRoute = YamlRouteImport.update({
@@ -395,6 +401,16 @@ const TournamentBracketRoute = TournamentBracketRouteImport.update({
 const TotpRoute = TotpRouteImport.update({
   id: '/totp',
   path: '/totp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TokenCounterRoute = TokenCounterRouteImport.update({
+  id: '/token-counter',
+  path: '/token-counter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThreadDumpRoute = ThreadDumpRouteImport.update({
+  id: '/thread-dump',
+  path: '/thread-dump',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TextToSpeechRoute = TextToSpeechRouteImport.update({
@@ -782,6 +798,11 @@ const OfficeWorkbenchRoute = OfficeWorkbenchRouteImport.update({
   path: '/office-workbench',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfficePreviewRoute = OfficePreviewRouteImport.update({
+  id: '/office-preview',
+  path: '/office-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OcrRoute = OcrRouteImport.update({
   id: '/ocr',
   path: '/ocr',
@@ -935,6 +956,11 @@ const Ipv6Route = Ipv6RouteImport.update({
 const IpLookupRoute = IpLookupRouteImport.update({
   id: '/ip-lookup',
   path: '/ip-lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoiceToolRoute = InvoiceToolRouteImport.update({
+  id: '/invoice-tool',
+  path: '/invoice-tool',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImageVectorizerRoute = ImageVectorizerRouteImport.update({
@@ -1332,6 +1358,11 @@ const ColorConverterRoute = ColorConverterRouteImport.update({
   path: '/color-converter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodeContextRoute = CodeContextRouteImport.update({
+  id: '/code-context',
+  path: '/code-context',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClipPathEditorRoute = ClipPathEditorRouteImport.update({
   id: '/clip-path-editor',
   path: '/clip-path-editor',
@@ -1487,6 +1518,11 @@ const AlgorithmLabRoute = AlgorithmLabRouteImport.update({
   path: '/algorithm-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiChatViewerRoute = AiChatViewerRouteImport.update({
+  id: '/ai-chat-viewer',
+  path: '/ai-chat-viewer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1495,6 +1531,7 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-chat-viewer': typeof AiChatViewerRoute
   '/algorithm-lab': typeof AlgorithmLabRoute
   '/ambient-sound': typeof AmbientSoundRoute
   '/archive': typeof ArchiveRoute
@@ -1526,6 +1563,7 @@ export interface FileRoutesByFullPath {
   '/cipher': typeof CipherRoute
   '/citation-tool': typeof CitationToolRoute
   '/clip-path-editor': typeof ClipPathEditorRoute
+  '/code-context': typeof CodeContextRoute
   '/color-converter': typeof ColorConverterRoute
   '/contacts-tool': typeof ContactsToolRoute
   '/contrast': typeof ContrastRoute
@@ -1605,6 +1643,7 @@ export interface FileRoutesByFullPath {
   '/image-palette': typeof ImagePaletteRoute
   '/image-privacy': typeof ImagePrivacyRoute
   '/image-vectorizer': typeof ImageVectorizerRoute
+  '/invoice-tool': typeof InvoiceToolRoute
   '/ip-lookup': typeof IpLookupRoute
   '/ipv6': typeof Ipv6Route
   '/js': typeof JsRoute
@@ -1636,6 +1675,7 @@ export interface FileRoutesByFullPath {
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
   '/ocr': typeof OcrRoute
+  '/office-preview': typeof OfficePreviewRoute
   '/office-workbench': typeof OfficeWorkbenchRoute
   '/og-preview': typeof OgPreviewRoute
   '/openapi': typeof OpenapiRoute
@@ -1713,6 +1753,8 @@ export interface FileRoutesByFullPath {
   '/text': typeof TextRoute
   '/text-encoding': typeof TextEncodingRoute
   '/text-to-speech': typeof TextToSpeechRoute
+  '/thread-dump': typeof ThreadDumpRoute
+  '/token-counter': typeof TokenCounterRoute
   '/totp': typeof TotpRoute
   '/tournament-bracket': typeof TournamentBracketRoute
   '/trace-context': typeof TraceContextRoute
@@ -1744,6 +1786,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-chat-viewer': typeof AiChatViewerRoute
   '/algorithm-lab': typeof AlgorithmLabRoute
   '/ambient-sound': typeof AmbientSoundRoute
   '/archive': typeof ArchiveRoute
@@ -1775,6 +1818,7 @@ export interface FileRoutesByTo {
   '/cipher': typeof CipherRoute
   '/citation-tool': typeof CitationToolRoute
   '/clip-path-editor': typeof ClipPathEditorRoute
+  '/code-context': typeof CodeContextRoute
   '/color-converter': typeof ColorConverterRoute
   '/contacts-tool': typeof ContactsToolRoute
   '/contrast': typeof ContrastRoute
@@ -1854,6 +1898,7 @@ export interface FileRoutesByTo {
   '/image-palette': typeof ImagePaletteRoute
   '/image-privacy': typeof ImagePrivacyRoute
   '/image-vectorizer': typeof ImageVectorizerRoute
+  '/invoice-tool': typeof InvoiceToolRoute
   '/ip-lookup': typeof IpLookupRoute
   '/ipv6': typeof Ipv6Route
   '/js': typeof JsRoute
@@ -1885,6 +1930,7 @@ export interface FileRoutesByTo {
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
   '/ocr': typeof OcrRoute
+  '/office-preview': typeof OfficePreviewRoute
   '/office-workbench': typeof OfficeWorkbenchRoute
   '/og-preview': typeof OgPreviewRoute
   '/openapi': typeof OpenapiRoute
@@ -1962,6 +2008,8 @@ export interface FileRoutesByTo {
   '/text': typeof TextRoute
   '/text-encoding': typeof TextEncodingRoute
   '/text-to-speech': typeof TextToSpeechRoute
+  '/thread-dump': typeof ThreadDumpRoute
+  '/token-counter': typeof TokenCounterRoute
   '/totp': typeof TotpRoute
   '/tournament-bracket': typeof TournamentBracketRoute
   '/trace-context': typeof TraceContextRoute
@@ -1994,6 +2042,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-chat-viewer': typeof AiChatViewerRoute
   '/algorithm-lab': typeof AlgorithmLabRoute
   '/ambient-sound': typeof AmbientSoundRoute
   '/archive': typeof ArchiveRoute
@@ -2025,6 +2074,7 @@ export interface FileRoutesById {
   '/cipher': typeof CipherRoute
   '/citation-tool': typeof CitationToolRoute
   '/clip-path-editor': typeof ClipPathEditorRoute
+  '/code-context': typeof CodeContextRoute
   '/color-converter': typeof ColorConverterRoute
   '/contacts-tool': typeof ContactsToolRoute
   '/contrast': typeof ContrastRoute
@@ -2104,6 +2154,7 @@ export interface FileRoutesById {
   '/image-palette': typeof ImagePaletteRoute
   '/image-privacy': typeof ImagePrivacyRoute
   '/image-vectorizer': typeof ImageVectorizerRoute
+  '/invoice-tool': typeof InvoiceToolRoute
   '/ip-lookup': typeof IpLookupRoute
   '/ipv6': typeof Ipv6Route
   '/js': typeof JsRoute
@@ -2135,6 +2186,7 @@ export interface FileRoutesById {
   '/number-base': typeof NumberBaseRoute
   '/oauth': typeof OauthRoute
   '/ocr': typeof OcrRoute
+  '/office-preview': typeof OfficePreviewRoute
   '/office-workbench': typeof OfficeWorkbenchRoute
   '/og-preview': typeof OgPreviewRoute
   '/openapi': typeof OpenapiRoute
@@ -2212,6 +2264,8 @@ export interface FileRoutesById {
   '/text': typeof TextRoute
   '/text-encoding': typeof TextEncodingRoute
   '/text-to-speech': typeof TextToSpeechRoute
+  '/thread-dump': typeof ThreadDumpRoute
+  '/token-counter': typeof TokenCounterRoute
   '/totp': typeof TotpRoute
   '/tournament-bracket': typeof TournamentBracketRoute
   '/trace-context': typeof TraceContextRoute
@@ -2245,6 +2299,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ai-chat-viewer'
     | '/algorithm-lab'
     | '/ambient-sound'
     | '/archive'
@@ -2276,6 +2331,7 @@ export interface FileRouteTypes {
     | '/cipher'
     | '/citation-tool'
     | '/clip-path-editor'
+    | '/code-context'
     | '/color-converter'
     | '/contacts-tool'
     | '/contrast'
@@ -2355,6 +2411,7 @@ export interface FileRouteTypes {
     | '/image-palette'
     | '/image-privacy'
     | '/image-vectorizer'
+    | '/invoice-tool'
     | '/ip-lookup'
     | '/ipv6'
     | '/js'
@@ -2386,6 +2443,7 @@ export interface FileRouteTypes {
     | '/number-base'
     | '/oauth'
     | '/ocr'
+    | '/office-preview'
     | '/office-workbench'
     | '/og-preview'
     | '/openapi'
@@ -2463,6 +2521,8 @@ export interface FileRouteTypes {
     | '/text'
     | '/text-encoding'
     | '/text-to-speech'
+    | '/thread-dump'
+    | '/token-counter'
     | '/totp'
     | '/tournament-bracket'
     | '/trace-context'
@@ -2494,6 +2554,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ai-chat-viewer'
     | '/algorithm-lab'
     | '/ambient-sound'
     | '/archive'
@@ -2525,6 +2586,7 @@ export interface FileRouteTypes {
     | '/cipher'
     | '/citation-tool'
     | '/clip-path-editor'
+    | '/code-context'
     | '/color-converter'
     | '/contacts-tool'
     | '/contrast'
@@ -2604,6 +2666,7 @@ export interface FileRouteTypes {
     | '/image-palette'
     | '/image-privacy'
     | '/image-vectorizer'
+    | '/invoice-tool'
     | '/ip-lookup'
     | '/ipv6'
     | '/js'
@@ -2635,6 +2698,7 @@ export interface FileRouteTypes {
     | '/number-base'
     | '/oauth'
     | '/ocr'
+    | '/office-preview'
     | '/office-workbench'
     | '/og-preview'
     | '/openapi'
@@ -2712,6 +2776,8 @@ export interface FileRouteTypes {
     | '/text'
     | '/text-encoding'
     | '/text-to-speech'
+    | '/thread-dump'
+    | '/token-counter'
     | '/totp'
     | '/tournament-bracket'
     | '/trace-context'
@@ -2743,6 +2809,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/ai-chat-viewer'
     | '/algorithm-lab'
     | '/ambient-sound'
     | '/archive'
@@ -2774,6 +2841,7 @@ export interface FileRouteTypes {
     | '/cipher'
     | '/citation-tool'
     | '/clip-path-editor'
+    | '/code-context'
     | '/color-converter'
     | '/contacts-tool'
     | '/contrast'
@@ -2853,6 +2921,7 @@ export interface FileRouteTypes {
     | '/image-palette'
     | '/image-privacy'
     | '/image-vectorizer'
+    | '/invoice-tool'
     | '/ip-lookup'
     | '/ipv6'
     | '/js'
@@ -2884,6 +2953,7 @@ export interface FileRouteTypes {
     | '/number-base'
     | '/oauth'
     | '/ocr'
+    | '/office-preview'
     | '/office-workbench'
     | '/og-preview'
     | '/openapi'
@@ -2961,6 +3031,8 @@ export interface FileRouteTypes {
     | '/text'
     | '/text-encoding'
     | '/text-to-speech'
+    | '/thread-dump'
+    | '/token-counter'
     | '/totp'
     | '/tournament-bracket'
     | '/trace-context'
@@ -2993,6 +3065,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiChatViewerRoute: typeof AiChatViewerRoute
   AlgorithmLabRoute: typeof AlgorithmLabRoute
   AmbientSoundRoute: typeof AmbientSoundRoute
   ArchiveRoute: typeof ArchiveRoute
@@ -3024,6 +3097,7 @@ export interface RootRouteChildren {
   CipherRoute: typeof CipherRoute
   CitationToolRoute: typeof CitationToolRoute
   ClipPathEditorRoute: typeof ClipPathEditorRoute
+  CodeContextRoute: typeof CodeContextRoute
   ColorConverterRoute: typeof ColorConverterRoute
   ContactsToolRoute: typeof ContactsToolRoute
   ContrastRoute: typeof ContrastRoute
@@ -3103,6 +3177,7 @@ export interface RootRouteChildren {
   ImagePaletteRoute: typeof ImagePaletteRoute
   ImagePrivacyRoute: typeof ImagePrivacyRoute
   ImageVectorizerRoute: typeof ImageVectorizerRoute
+  InvoiceToolRoute: typeof InvoiceToolRoute
   IpLookupRoute: typeof IpLookupRoute
   Ipv6Route: typeof Ipv6Route
   JsRoute: typeof JsRoute
@@ -3134,6 +3209,7 @@ export interface RootRouteChildren {
   NumberBaseRoute: typeof NumberBaseRoute
   OauthRoute: typeof OauthRoute
   OcrRoute: typeof OcrRoute
+  OfficePreviewRoute: typeof OfficePreviewRoute
   OfficeWorkbenchRoute: typeof OfficeWorkbenchRoute
   OgPreviewRoute: typeof OgPreviewRoute
   OpenapiRoute: typeof OpenapiRoute
@@ -3211,6 +3287,8 @@ export interface RootRouteChildren {
   TextRoute: typeof TextRoute
   TextEncodingRoute: typeof TextEncodingRoute
   TextToSpeechRoute: typeof TextToSpeechRoute
+  ThreadDumpRoute: typeof ThreadDumpRoute
+  TokenCounterRoute: typeof TokenCounterRoute
   TotpRoute: typeof TotpRoute
   TournamentBracketRoute: typeof TournamentBracketRoute
   TraceContextRoute: typeof TraceContextRoute
@@ -3437,6 +3515,20 @@ declare module '@tanstack/react-router' {
       path: '/totp'
       fullPath: '/totp'
       preLoaderRoute: typeof TotpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/token-counter': {
+      id: '/token-counter'
+      path: '/token-counter'
+      fullPath: '/token-counter'
+      preLoaderRoute: typeof TokenCounterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/thread-dump': {
+      id: '/thread-dump'
+      path: '/thread-dump'
+      fullPath: '/thread-dump'
+      preLoaderRoute: typeof ThreadDumpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/text-to-speech': {
@@ -3978,6 +4070,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OfficeWorkbenchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/office-preview': {
+      id: '/office-preview'
+      path: '/office-preview'
+      fullPath: '/office-preview'
+      preLoaderRoute: typeof OfficePreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ocr': {
       id: '/ocr'
       path: '/ocr'
@@ -4193,6 +4292,13 @@ declare module '@tanstack/react-router' {
       path: '/ip-lookup'
       fullPath: '/ip-lookup'
       preLoaderRoute: typeof IpLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoice-tool': {
+      id: '/invoice-tool'
+      path: '/invoice-tool'
+      fullPath: '/invoice-tool'
+      preLoaderRoute: typeof InvoiceToolRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/image-vectorizer': {
@@ -4748,6 +4854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ColorConverterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/code-context': {
+      id: '/code-context'
+      path: '/code-context'
+      fullPath: '/code-context'
+      preLoaderRoute: typeof CodeContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clip-path-editor': {
       id: '/clip-path-editor'
       path: '/clip-path-editor'
@@ -4965,6 +5078,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlgorithmLabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-chat-viewer': {
+      id: '/ai-chat-viewer'
+      path: '/ai-chat-viewer'
+      fullPath: '/ai-chat-viewer'
+      preLoaderRoute: typeof AiChatViewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -4977,6 +5097,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiChatViewerRoute: AiChatViewerRoute,
   AlgorithmLabRoute: AlgorithmLabRoute,
   AmbientSoundRoute: AmbientSoundRoute,
   ArchiveRoute: ArchiveRoute,
@@ -5008,6 +5129,7 @@ const rootRouteChildren: RootRouteChildren = {
   CipherRoute: CipherRoute,
   CitationToolRoute: CitationToolRoute,
   ClipPathEditorRoute: ClipPathEditorRoute,
+  CodeContextRoute: CodeContextRoute,
   ColorConverterRoute: ColorConverterRoute,
   ContactsToolRoute: ContactsToolRoute,
   ContrastRoute: ContrastRoute,
@@ -5087,6 +5209,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImagePaletteRoute: ImagePaletteRoute,
   ImagePrivacyRoute: ImagePrivacyRoute,
   ImageVectorizerRoute: ImageVectorizerRoute,
+  InvoiceToolRoute: InvoiceToolRoute,
   IpLookupRoute: IpLookupRoute,
   Ipv6Route: Ipv6Route,
   JsRoute: JsRoute,
@@ -5118,6 +5241,7 @@ const rootRouteChildren: RootRouteChildren = {
   NumberBaseRoute: NumberBaseRoute,
   OauthRoute: OauthRoute,
   OcrRoute: OcrRoute,
+  OfficePreviewRoute: OfficePreviewRoute,
   OfficeWorkbenchRoute: OfficeWorkbenchRoute,
   OgPreviewRoute: OgPreviewRoute,
   OpenapiRoute: OpenapiRoute,
@@ -5195,6 +5319,8 @@ const rootRouteChildren: RootRouteChildren = {
   TextRoute: TextRoute,
   TextEncodingRoute: TextEncodingRoute,
   TextToSpeechRoute: TextToSpeechRoute,
+  ThreadDumpRoute: ThreadDumpRoute,
+  TokenCounterRoute: TokenCounterRoute,
   TotpRoute: TotpRoute,
   TournamentBracketRoute: TournamentBracketRoute,
   TraceContextRoute: TraceContextRoute,

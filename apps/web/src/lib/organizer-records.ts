@@ -19,6 +19,14 @@ export type LedgerEntry = {
   to: string;
   cents: number;
   note: string;
+  refundOf?: string;
+  statement?: {
+    platform: 'wechat' | 'alipay';
+    time: string;
+    merchant: string;
+    orderId: string;
+    externalId: string;
+  };
 };
 export type Ledger = {
   entries: LedgerEntry[];
@@ -42,7 +50,16 @@ export function validLedger(v: unknown): v is Ledger {
         (e.kind !== 'transfer' || (!!e.to && e.to !== e.account)) &&
         amount(e.cents) &&
         e.cents > 0 &&
-        str(e.note, 1000),
+        str(e.note, 1000) &&
+        (e.refundOf === undefined ||
+          (e.kind === 'income' && str(e.refundOf) && !!e.refundOf)) &&
+        (e.statement === undefined ||
+          (record(e.statement) &&
+            ['wechat', 'alipay'].includes(String(e.statement.platform)) &&
+            str(e.statement.time, 19) &&
+            str(e.statement.merchant) &&
+            str(e.statement.orderId, 80) &&
+            str(e.statement.externalId, 80))),
     ) &&
     new Set(v.entries.map((e) => (e as LedgerEntry).id)).size ===
       v.entries.length &&
@@ -78,10 +95,11 @@ export function ledgerReport(data: Ledger, month: string) {
       (balances[e.account] ?? 0) + (e.kind === 'income' ? e.cents : -e.cents);
     if (e.kind === 'transfer') balances[e.to] = (balances[e.to] ?? 0) + e.cents;
     if (!e.date.startsWith(month)) continue;
-    if (e.kind === 'income') income += e.cents;
-    if (e.kind === 'expense') {
-      expense += e.cents;
-      categories[e.category] = (categories[e.category] ?? 0) + e.cents;
+    if (e.kind === 'income' && !e.refundOf) income += e.cents;
+    if (e.kind === 'expense' || e.refundOf) {
+      const delta = e.refundOf ? -e.cents : e.cents;
+      expense += delta;
+      categories[e.category] = (categories[e.category] ?? 0) + delta;
     }
   }
   return { income, expense, balances, categories };
